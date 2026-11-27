@@ -1,4 +1,4 @@
-# taller_garden 1.3
+# taller_garden 1.6
 
 Firmware único para las 10 plantas del taller. Nadie edita código: WiFi, código de planta, clave de la placa y calibración del suelo se ingresan en el portal del ESP32.
 
@@ -18,9 +18,10 @@ Firmware único para las 10 plantas del taller. Nadie edita código: WiFi, códi
 ## Portal
 - Se abre solo la primera vez o si no conecta a la red. También: BOOT 3 s, o `p` en el monitor serie.
 - Red: `biomechanics-<código>` (o `biomechanics-XXXX` sin código), clave `biomechanics`, página 192.168.4.1.
-- Primera página: los sensores en vivo (suelo, aire y hoja, cada 1 s, desde `/vivo`) para comprobar el cableado antes de configurar. La hoja usa la misma lógica que el ciclo normal: al abrir la página calibra su basal 2,5 s («calibrando: no toques la hoja»), luego muestra lectura, basal, umbral y toques. El botón «recalibrar hoja» (`/calibrar`) vuelve a medir el basal, igual que `b` por el cable. Si la lectura queda en 0 avisa que el cable del pin de la hoja puede estar tocando GND.
-- Al salir del portal y empezar el ciclo, la placa vuelve a calibrar el basal 2,5 s (como monstera1_garden).
-- Campos: red WiFi, clave, código de planta (`fv-xxxx`), clave de la placa (8 caracteres), suelo seco y mojado (muestra la lectura actual al abrir).
+- Primera página: la placa en vivo (suelo, aire y hoja, cada 1 s, desde `/vivo`) para comprobar el cableado antes de configurar. La hoja calibra su basal 2,5 s al abrir («calibrando: no toques la hoja»), luego muestra la **señal** (en los cientos, unos 200 a 700 con el electrodo puesto), el basal y si está **tocada / no tocada**. «recalibrar hoja» (`/calibrar`) vuelve a medir el basal, igual que `b` por el cable. Si la señal queda cerca de 0, el cable del pin de la hoja puede estar tocando GND.
+- **Sensibilidad del toque**: barra en esa misma página. Es cuánto tiene que bajar la señal, en % del basal, para contar como tocada. Si marca tocada sola, muévela a la derecha. Se guarda en la placa (también `+`/`-` en el monitor serie).
+- **Conectar paso a paso (5 pasos)**: 1) elegir la red WiFi o escribir su nombre (solo 2,4 GHz), 2) clave del WiFi, 3) código de planta (`fv-xxxx`), 4) clave de la placa (8 caracteres), 5) revisar y conectar, con la calibración del suelo seco / mojado como opción. Si es el hotspot del mismo celular, se enciende al final y se aprieta EN.
+- Al salir del portal y empezar el ciclo, la placa vuelve a calibrar el basal 2,5 s.
 
 ## Envío
 POST a `rpc/jardin_planta_lectura` cada 30 s y al instante con cada toque (mínimo 2,5 s entre envíos). Si la web responde `clave` o `revocada`, se reabre el portal.
