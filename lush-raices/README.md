@@ -4,7 +4,7 @@ Instalación de plantas sensorizadas en la tienda LUSH (diciembre 2026). Cada pl
 
 ## Firmware
 
-[`firmware/lush_raices/lush_raices.ino`](firmware/lush_raices/lush_raices.ino) · versión `raices 1.1`
+[`firmware/lush_raices/lush_raices.ino`](firmware/lush_raices/lush_raices.ino) · versión `raices 1.2`
 
 Arriba del sketch, en «LO ÚNICO QUE CAMBIA», se ajustan tres valores por placa:
 
@@ -15,6 +15,16 @@ Arriba del sketch, en «LO ÚNICO QUE CAMBIA», se ajustan tres valores por plac
 | `TIRA_POR_USB` | 0 = tira con fuente 5 V 10 A (límite 5000 mA) · 1 = tira desde el VIN/USB-C del ESP32 (límite 400 mA, se ve tenue). |
 
 Placa **ESP32 Dev Module**, core esp32 **2.0.17**, librería **FastLED** (y DHT sensor library + Adafruit Unified Sensor si `CON_DHT 1`). Monitor Serie a 115200.
+
+## Montaje en la tienda (2 dic 2026)
+
+| Placa | Tira | Dónde termina su punta | DHT |
+| --- | --- | --- | --- |
+| `ESQUINA 1` | 5 m (300 LED) | se junta con la punta de la tira 3 | sí, `CON_DHT 1` |
+| `ESQUINA 2` | 5 m (300 LED) | en la planta 3 | no |
+| `ESQUINA 3` | corta, 2 m (120 LED) | se junta con la punta de la tira 1 | no |
+
+La luz recorre un camino: planta 2 → planta 3 → unión ← planta 1. La tabla `ENTRA` del sketch dice por dónde le llega a cada planta el toque de las otras (desde la punta o subiendo desde la planta) y con cuánto retardo. Si cambia el montaje, se ajusta ahí y en `METROS`.
 
 ## Conexiones (DevKit 30 pines, USB-C, CH340)
 

@@ -62,7 +62,7 @@
 #define DHT_TYPE  DHT22   // DHT21 si es el AM2301 de cable (el de la monstera 2)
 #endif
 
-#define FW_VERSION "raices 1.1"
+#define FW_VERSION "raices 1.2"
 
 // ---------- Pines (los mismos de monstera2) ----------
 #define PIN_LED   16
@@ -72,7 +72,7 @@ const uint8_t HOJA_PINS[N_HOJAS] = {4, 27};          // T0 y T7
 
 // ---------- Cada esquina ----------
 #define N_ESQ 4
-const uint8_t METROS[N_ESQ]  = {5, 5, 5, 2};          // largo de la manguera de cada esquina
+const uint8_t METROS[N_ESQ]  = {5, 5, 2, 2};          // largo de la tira de cada esquina (la 3 lleva la corta)
 const uint8_t HUE_ESQ[N_ESQ] = {224, 64, 128, 190};   // rosado · lima · turquesa · violeta
 
 #if ESQUINA < 1 || ESQUINA > N_ESQ
@@ -115,8 +115,25 @@ const uint8_t HUE_ESQ[N_ESQ] = {224, 64, 128, 190};   // rosado · lima · turqu
 #define AIRE_MS       5000UL      // cada cuánto la placa con DHT comparte el aire
 #define AIRE_VENCE    60000UL     // sin datos del aire por 1 min: valores por defecto
 #define MANTIENE_MS   250UL       // mientras tocan, cada cuánto se avisa a las otras
-#define ECO_RETARDO   700UL       // lo que tarda el eco en «llegar» por el techo
 #define ECO_LARGO     150         // cuántos LEDs baja el eco desde la punta
+
+// ---------- Por dónde le llega a cada planta el toque de las otras ----------
+//  Montaje en LUSH (2 dic 2026), con la entrada (DIN) de cada tira en su planta:
+//    tira 1 (5 m) sube de la planta 1 y su punta se junta con la punta de la tira 3
+//    tira 3 (2 m) sale de la planta 3 hacia esa misma unión
+//    tira 2 (5 m) sube de la planta 2 y su punta termina en la planta 3
+//  Así la luz recorre un camino: planta 2 → planta 3 → unión ← planta 1.
+//  PUNTA = el eco baja desde la punta de la tira · BASE = sube desde la planta
+//  como una ráfaga · el retardo es lo que tarda la corriente en «llegar».
+enum : uint8_t { E_NADA = 0, E_PUNTA = 1, E_BASE = 2 };
+struct Entrada { uint8_t por; uint16_t ms; };
+//                       origen:   esquina 1        esquina 2        esquina 3        esquina 4
+const Entrada ENTRA[N_ESQ][N_ESQ] = {
+  /* llega a 1 */ { {E_NADA, 0},     {E_PUNTA, 3200},   {E_PUNTA, 1000},   {E_PUNTA, 700} },
+  /* llega a 2 */ { {E_PUNTA, 3200}, {E_NADA, 0},       {E_PUNTA, 300},    {E_PUNTA, 700} },
+  /* llega a 3 */ { {E_PUNTA, 2200}, {E_BASE, 2200},    {E_NADA, 0},       {E_PUNTA, 700} },
+  /* llega a 4 */ { {E_PUNTA, 700},  {E_PUNTA, 700},    {E_PUNTA, 700},    {E_NADA, 0} },
+};
 
 enum : uint8_t { MSG_TOQUE = 1, MSG_MANTIENE = 2, MSG_AIRE = 3 };
 struct __attribute__((packed)) Msg {
@@ -363,6 +380,12 @@ void rafaga(uint8_t hue, int n, float brillo) {
 }
 
 // eco de otra planta: baja desde la punta del techo
+void ecoBase(uint8_t hue, int n, float brillo) {
+  for (int i = 0; i < n; i++)
+    lanzar(-(float)random(0, 15), (float)random(50, 110), brillo * (0.6f + random8() / 640.0f),
+           (uint8_t)(hue + random8(10) - 5), 200, nLeds + COLA);
+}
+
 void eco(uint8_t hue, int n, float brillo) {
   for (int i = 0; i < n; i++)
     lanzar((float)(nLeds - 1 + random(0, 15)), -(float)random(40, 90), brillo * (0.6f + random8() / 640.0f),
@@ -528,14 +551,18 @@ void loop() {
 
   // ecos de las otras plantas, bajando desde el techo
   for (int e = 1; e <= N_ESQ; e++) {
-    if (ecoToques[e] && now - ecoDesde[e] >= ECO_RETARDO) {
+    const Entrada &en = ENTRA[ESQUINA - 1][e - 1];
+    if (en.por == E_NADA) { ecoToques[e] = 0; ecoMantiene[e] = 0; continue; }
+    if (ecoToques[e] && now - ecoDesde[e] >= en.ms) {
       int n = ecoToques[e];
       ecoToques[e] = 0;
-      eco(HUE_ESQ[e - 1], min(6 + n * 3, 14), 0.6f);
+      if (en.por == E_BASE) ecoBase(HUE_ESQ[e - 1], min(6 + n * 3, 14), 0.6f);
+      else eco(HUE_ESQ[e - 1], min(6 + n * 3, 14), 0.6f);
     }
     if (ecoMantiene[e]) {
       ecoMantiene[e] = ecoMantiene[e] - 1;
-      eco(HUE_ESQ[e - 1], 1, 0.45f);
+      if (en.por == E_BASE) ecoBase(HUE_ESQ[e - 1], 1, 0.45f);
+      else eco(HUE_ESQ[e - 1], 1, 0.45f);
     }
   }
 
