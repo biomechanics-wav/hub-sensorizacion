@@ -9,6 +9,7 @@ Aquí se publica lo que se puede compartir: sketches para ESP32, esquemas de cab
 | Carpeta | Qué hay |
 | --- | --- |
 | [`taller-27-11/`](taller-27-11/) | Taller de biosensores del 27 de noviembre de 2026: firmware `taller_garden`, sketch `prueba_sensores`, cableado y pines. |
+| [`lush-raices/`](lush-raices/) | Raíces de luz en la tienda LUSH: firmware `lush_raices` (tacto y conductividad en dos hojas, tira WS2812B, ecos entre plantas por ESP-NOW). |
 
 ## Hardware base
 
