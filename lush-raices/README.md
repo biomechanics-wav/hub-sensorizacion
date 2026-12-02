@@ -4,15 +4,21 @@ Instalación de plantas sensorizadas en la tienda LUSH (diciembre 2026). Cada pl
 
 ## Firmware
 
-[`firmware/lush_raices/lush_raices.ino`](firmware/lush_raices/lush_raices.ino) · versión `raices 1.2`
+| Carpeta | Qué es |
+| --- | --- |
+| [`firmware/lush_raices/`](firmware/lush_raices/) | Firmware de las tres plantas, `raices 2.0` |
+| [`firmware/raices_puente/`](firmware/raices_puente/) | ESP32 #4: la antena del booth, conectada por USB al PC |
+| [`booth/`](booth/) | App del PC: audio por la entrada aux, Launchpad X y panel en el navegador |
+| [`LEEME_ESPNOW.md`](LEEME_ESPNOW.md) | Cómo se habla el sistema y cómo ponerlo en marcha, paso a paso |
 
-Arriba del sketch, en «LO ÚNICO QUE CAMBIA», se ajustan tres valores por placa:
+Arriba del sketch de las plantas, en «LO ÚNICO QUE CAMBIA», se ajustan estos valores por placa:
 
 | Valor | Qué es |
 | --- | --- |
-| `ESQUINA` | 1 rosado · 2 lima · 3 turquesa · 4 violeta (manguera de 2 m). Cada planta con un número distinto. |
+| `ESQUINA` | 1, 2 o 3: cuál planta es. |
 | `CON_DHT` | 1 solo en la placa que tiene el sensor de temperatura y humedad (GPIO 25). |
 | `TIRA_POR_USB` | 0 = tira con fuente 5 V 10 A (límite 5000 mA) · 1 = tira desde el VIN/USB-C del ESP32 (límite 400 mA, se ve tenue). |
+| `REPETIDOR` | 1 en la planta más cerca del booth si el puente no alcanza a todas. |
 
 Placa **ESP32 Dev Module**, core esp32 **2.0.17**, librería **FastLED** (y DHT sensor library + Adafruit Unified Sensor si `CON_DHT 1`). Monitor Serie a 115200.
 
@@ -24,7 +30,7 @@ Placa **ESP32 Dev Module**, core esp32 **2.0.17**, librería **FastLED** (y DHT 
 | `ESQUINA 2` | 5 m (300 LED) | en la planta 3 | no |
 | `ESQUINA 3` | corta, 2 m (120 LED) | se junta con la punta de la tira 1 | no |
 
-La luz recorre un camino: planta 2 → planta 3 → unión ← planta 1. La tabla `ENTRA` del sketch dice por dónde le llega a cada planta el toque de las otras (desde la punta o subiendo desde la planta) y con cuánto retardo. Si cambia el montaje, se ajusta ahí y en `METROS`.
+Desde la 2.0 las tres tiras son un solo camino de 720 LED: planta 2 → planta 3 → unión ← planta 1. Un toque en la 1 o la 2 viaja hacia la 3; un toque en la 3 sale hacia la 1 y la 2 a la vez, y al llegar deja un halo. Si cambia el montaje, se ajusta `METROS` y el orden de los tramos en `setup()`.
 
 ## Conexiones (DevKit 30 pines, USB-C, CH340)
 
@@ -40,4 +46,4 @@ Energía, opción B: todo por el USB-C; 5V de la tira al VIN y `TIRA_POR_USB 1`.
 
 ## Consola
 
-`b` recalibrar tacto (manos fuera 2,5 s) · `+` / `-` sensibilidad · `i` estado · `t` lecturas de los pines touch.
+`b` recalibrar tacto (manos fuera 2,5 s) · `+` / `-` sensibilidad · `i` estado · `e` lo que llega del booth · `t` lecturas de los pines touch.
